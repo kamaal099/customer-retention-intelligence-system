@@ -33,66 +33,15 @@ The goal of this project is to:
 
 ---
 
-## 📊 Model Development
+## Reproduce the benchmark
 
-Two models were developed and compared:
+Download [Churn_Modelling.csv](https://raw.githubusercontent.com/sharmaroshan/Churn-Modelling-Dataset/master/Churn_Modelling.csv) and save it alongside train.py. The benchmark file has SHA-256 `3996cd1fa372e0db0cd9c0ebac35bbd4e8e3c65fb942bb010c826e7b1eeef0a0`.
 
-### 🔹 1. XGBoost
+The replacement random forest uses 200 trees and a stratified 80/20 split with seed 42. On 2,000 held-out customers, the existing app cutoff (>0.40) yielded **85.35% accuracy, 66.96% churn precision, 55.28% churn recall and 0.850 ROC-AUC**. It missed about 45% of churners. See [metrics.json](metrics.json).
 
-* Accuracy: ~87%
-* Better recall for churn class (~50%)
-* More powerful for tabular data
-
-### 🔹 2. Random Forest (Selected)
-
-* Accuracy: ~86–87%
-* Comparable performance to XGBoost
-* Stable and easier to deploy
-* No system-level dependencies
+Training fits a one-hot encoder on the 8,000 training rows and saves it with the classifier. The app reads the country and gender choices from that encoder and passes the selected strings directly to the pipeline. The original model and mapping were unavailable, so this run cannot verify earlier results.
 
 ---
-
-## ⚖️ Why Random Forest over XGBoost?
-
-Although XGBoost showed slightly better performance, Random Forest was chosen due to:
-
-* ⚙️ **Deployment Stability**: XGBoost requires system-level dependencies (OpenMP / libomp), which caused compatibility issues on macOS
-* 🚀 **Ease of Integration**: Random Forest works seamlessly across environments
-* 📦 **Maintainability**: Fewer external dependencies → easier for real-world deployment
-* ⚖️ **Minimal Performance Difference**: Accuracy difference was negligible
-
-> Decision was made based on **engineering practicality, not just model accuracy**.
-
----
-
-## 📈 Model Performance
-
-| Metric          | Value      |
-| --------------- | ---------- |
-| Accuracy        | ~86–87%    |
-| Churn Precision | ~0.75      |
-| Churn Recall    | ~0.47–0.50 |
-| F1 Score        | ~0.58–0.60 |
-
-⚠️ Observation:
-
-* Model performs well overall
-* Recall for churn class is moderate → future improvement area
-
----
-## ⚠️ Model Files
-
-The trained model (`.pkl`) is not included in this repository due to:
-
-* GitHub file size limitations (25MB)
-* Best practices for maintaining lightweight repositories
-* Industry standard of storing models separately from code
-
-To reproduce the model:
-
-* Train the model using the provided pipeline
-* Or integrate your own trained model into the application
-
 
 ## 💡 Features
 
@@ -122,6 +71,7 @@ Built using Streamlit:
 
 ```bash
 pip install -r requirements.txt
+python train.py Churn_Modelling.csv
 streamlit run app.py
 ```
 
@@ -133,6 +83,8 @@ streamlit run app.py
 customer-retention-intelligence-system/
 │
 ├── app.py
+├── train.py
+├── metrics.json
 ├── requirements.txt
 ├── README.md
 ├── LICENSE
@@ -163,7 +115,7 @@ This project highlights an important real-world lesson:
 This project demonstrates:
 
 * End-to-end ML workflow
-* Model comparison & decision-making
+* Shared preprocessing for training and inference
 * Deployment-focused thinking
 * Real-world problem solving
 

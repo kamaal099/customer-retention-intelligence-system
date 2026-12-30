@@ -1,5 +1,6 @@
 import streamlit as st
-import numpy as np
+import pandas as pd
+from train import FEATURES, THRESHOLD
 import joblib
 
 # -------------------------------
@@ -10,11 +11,12 @@ st.set_page_config(page_title="Customer Retention System", layout="centered")
 st.write("🚀 App starting...")
 
 try:
-    model = joblib.load('churn_model.pkl')
-    scaler = joblib.load('scaler.pkl')
+    model = joblib.load('churn_pipeline.pkl')
+    countries, genders = model[0].transformers_[0][1].categories_
     st.success("✅ Model loaded successfully!")
 except Exception as e:
     st.error(f"❌ Error loading model: {e}")
+    st.stop()
 
 # -------------------------------
 # Title
@@ -37,20 +39,11 @@ with col1:
     products = st.slider("Number of Products", 1, 4, 1)
 
 with col2:
-    country = st.selectbox("Country", ["France", "Spain", "Germany"])
-    gender = st.selectbox("Gender", ["Male", "Female"])
+    country = st.selectbox("Country", countries.tolist())
+    gender = st.selectbox("Gender", genders.tolist())
     credit_card = st.selectbox("Has Credit Card", [0, 1])
     active = st.selectbox("Is Active Member", [0, 1])
     salary = st.number_input("Estimated Salary", value=50000.0)
-
-# -------------------------------
-# Encoding
-# -------------------------------
-country_map = {"France": 0, "Spain": 1, "Germany": 2}
-gender_map = {"Male": 1, "Female": 0}
-
-country = country_map[country]
-gender = gender_map[gender]
 
 # -------------------------------
 # Prediction
@@ -58,14 +51,13 @@ gender = gender_map[gender]
 if st.button("🔍 Predict Churn"):
 
     try:
-        input_data = np.array([[credit_score, country, gender, age, tenure,
-                                balance, products, credit_card, active, salary]])
+        input_data = pd.DataFrame([[credit_score, country, gender, age, tenure,
+                                balance, products, credit_card, active, salary]], columns=FEATURES)
 
-        input_scaled = scaler.transform(input_data)
 
         # 🔥 Probability-based prediction
-        prob = model.predict_proba(input_scaled)[0][1]
-        prediction = (prob > 0.4).astype(int)
+        prob = model.predict_proba(input_data)[0][1]
+        prediction = (prob > THRESHOLD).astype(int)
 
         st.markdown("---")
         st.subheader("📊 Prediction Result")
